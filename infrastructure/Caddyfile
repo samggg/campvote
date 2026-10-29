@@ -1,0 +1,12 @@
+{$APP_HOST:localhost} {
+  tls internal
+  encode gzip
+  handle /api/* {
+    reverse_proxy backend:3001
+  }
+  handle {
+    root * /srv
+    try_files {path} /index.html
+    file_server
+  }
+}
