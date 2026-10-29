@@ -1,0 +1,116 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "postgresql"
+  url = env("DATABASE_URL")
+}
+enum Status {
+  ACTIVE
+  INACTIVE
+  BLOCKED
+  DELETED
+}
+model User {
+  id String @id @default(uuid()) @db.Uuid
+  identifier String @unique @default(uuid())
+  name String
+  nameKey String
+  birthDate String
+  cpf String @default("")
+  email String @default("")
+  city String @default("")
+  whatsapp String @default("")
+  church String @default("Paz Church Manaus")
+  campus String @default("")
+  status Status @default(ACTIVE)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  credentials QrCredential[]
+  sessions Session[]
+  eligibility CategoryEligibility[]
+  castVotes Vote[] @relation("Voter")
+  receivedVotes Vote[] @relation("Candidate")
+  @@unique([nameKey, birthDate])
+}
+model Administrator {
+  id String @id @default(uuid()) @db.Uuid
+  name String
+  email String @unique
+  passwordHash String
+  status Status @default(ACTIVE)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  sessions Session[]
+}
+model QrCredential {
+  id String @id @default(uuid()) @db.Uuid
+  userId String @db.Uuid
+  user User @relation(fields: [userId], references: [id])
+  tokenHash String @unique
+  issuedAt DateTime @default(now())
+  revokedAt DateTime?
+  sessions Session[]
+  @@index([userId])
+}
+model Session {
+  id String @id @default(uuid()) @db.Uuid
+  userId String? @db.Uuid
+  user User? @relation(fields: [userId], references: [id])
+  administratorId String? @db.Uuid
+  administrator Administrator? @relation(fields: [administratorId], references: [id])
+  credentialId String? @db.Uuid
+  credential QrCredential? @relation(fields: [credentialId], references: [id])
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime @default(now())
+  refreshTokens RefreshToken[]
+  @@index([userId])
+  @@index([administratorId])
+}
+model RefreshToken {
+  id String @id @default(uuid()) @db.Uuid
+  tokenHash String @unique
+  sessionId String @db.Uuid
+  session Session @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  consumedAt DateTime?
+}
+model Category {
+  id String @id @default(uuid()) @db.Uuid
+  name String
+  description String @default("")
+  isActive Boolean @default(true)
+  votingOpen Boolean @default(false)
+  maxVotesPerUser Int @default(1)
+  createdAt DateTime @default(now())
+  eligibility CategoryEligibility[]
+  votes Vote[]
+}
+model CategoryEligibility {
+  id String @id @default(uuid()) @db.Uuid
+  categoryId String @db.Uuid
+  category Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  userId String @db.Uuid
+  user User @relation(fields: [userId], references: [id])
+  @@unique([categoryId, userId])
+}
+model Vote {
+  id String @id @default(uuid()) @db.Uuid
+  voterId String @db.Uuid
+  voter User @relation("Voter", fields: [voterId], references: [id])
+  votedUserId String @db.Uuid
+  candidate User @relation("Candidate", fields: [votedUserId], references: [id])
+  categoryId String @db.Uuid
+  category Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  voteHash String @unique
+  votedAt DateTime @default(now())
+  @@unique([voterId, categoryId])
+  @@index([categoryId, votedUserId])
+}
+model AuthRate {
+  key String @id
+  attempts Int @default(1)
+  expiresAt DateTime
+  @@index([expiresAt])
+}
