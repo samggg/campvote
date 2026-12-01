@@ -24,6 +24,8 @@ services:
       - db
 
   web:
+    environment:
+      APP_HOST: ${APP_HOST:-localhost}
     build:
       context: .
       dockerfile: frontend/Dockerfile

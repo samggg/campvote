@@ -1,4 +1,4 @@
-import { Vote } from 'lucide-react'
+import { TentTree } from 'lucide-react'
 export default function Brand() {
-  return <span className="brand"><span className="brand-mark"><Vote size={22} strokeWidth={2} /></span><span>Camp<span className="brand-accent">Vote</span></span></span>
+  return <span className="brand"><span className="brand-mark"><TentTree size={25} strokeWidth={1.8} /></span><span>CampVote</span></span>
 }

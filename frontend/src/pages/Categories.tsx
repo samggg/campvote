@@ -52,14 +52,14 @@ export default function Categories() {
   return <div className="participant-app">
     <nav className="nav"><Brand /><button className="text-button" onClick={async () => { try { await logout(); navigate('/login') } catch (e) { setError((e as Error).message) } }}><LogOut size={17} /> Sair</button></nav>
     <main className="page ballot-page">
-      <header className="ballot-heading"><p className="eyebrow">Olá, {user?.name.split(' ')[0]}</p><h1>Sua vez de<br /><span>escolher.</span></h1><p className="muted">Selecione uma categoria aberta para votar.</p></header>
+      <header className="ballot-heading"><p className="eyebrow">Olá, {user?.name.split(' ')[0]}</p><h1>Em quem você vota?</h1><p className="muted">Selecione uma categoria aberta para votar.</p></header>
       {error && <div role="alert" className="feedback error">{error}<button className="text-button" onClick={() => { setError(''); loadCategories().then(applyCategories).catch(e => setError((e as Error).message)) }}>Tentar novamente</button></div>}
       {loading ? <p role="status">Carregando as categorias...</p> : <>
         <section className="participation-progress" aria-label="Seu progresso"><div><span>Seus votos</span><strong>{voted} <span className="muted">/ {total}</span></strong></div><div className="progress-bar" role="progressbar" aria-label="Categorias votadas" aria-valuemin={0} aria-valuemax={total || 1} aria-valuenow={voted}><div className="progress-fill" style={{ width: `${progress}%` }} /></div></section>
         {allDone && <div className="feedback"><CheckCircle2 size={20} /><div><strong>Participação completa</strong><p>Você votou em todas as categorias. Obrigado!</p></div></div>}
         {total === 0 && <section className="empty-state"><h2>A votação vem aí.</h2><p>As categorias aparecerão aqui quando forem disponibilizadas.</p><button className="btn btn-outline" onClick={() => loadCategories().then(applyCategories).catch(e => setError((e as Error).message))}>Atualizar categorias</button></section>}
-        <div className="ballot-list">{categories.map((cat, i) => <button key={cat.id} className={`ballot-category ${cat.hasVoted ? 'completed' : ''}`} onClick={() => navigate(`/votar/${cat.id}`)} disabled={!cat.votingOpen || cat.hasVoted}>
-          <span className="row-number">{String(i + 1).padStart(2, '0')}</span><span className="row-main"><strong>{cat.name}</strong>{cat.description && <span className="muted">{cat.description}</span>}<span className={cat.hasVoted ? 'status-open' : 'category-status'}>{cat.hasVoted ? 'Voto registrado' : cat.votingOpen ? 'Aberta para votar' : 'Votação fechada'}</span></span>{cat.hasVoted ? <CheckCircle2 size={22} /> : cat.votingOpen ? <ChevronRight size={22} /> : <Lock size={18} />}
+        <div className="ballot-list">{categories.map((cat) => <button key={cat.id} className={`ballot-category ${cat.hasVoted ? 'completed' : ''}`} onClick={() => navigate(`/votar/${cat.id}`)} disabled={!cat.votingOpen || cat.hasVoted}>
+          <span className="row-main"><strong>{cat.name}</strong>{cat.description && <span className="muted">{cat.description}</span>}<span className={cat.hasVoted ? 'status-open' : 'category-status'}>{cat.hasVoted ? 'Voto registrado' : cat.votingOpen ? 'Aberta para votar' : 'Votação fechada'}</span></span>{cat.hasVoted ? <CheckCircle2 size={22} /> : cat.votingOpen ? <ChevronRight size={22} /> : <Lock size={18} />}
         </button>)}</div>
         <p className="ballot-footer">Uma escolha por categoria. Cada voto conta.</p>
       </>}
